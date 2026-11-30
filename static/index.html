@@ -18,6 +18,7 @@
             --accent-blue: #3498db;
             --accent-red: #e74c3c;
             --accent-orange: #f39c12;
+            --accent-purple: #9b59b6;
             --text-main: #f0f0f5;
             --text-muted: #8c8c9e;
         }
@@ -44,6 +45,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         .logo-area {
@@ -79,6 +82,7 @@
             background-color: var(--bg-card);
             padding: 0 24px;
             border-bottom: 1px solid var(--border-color);
+            overflow-x: auto;
         }
 
         .tab-btn {
@@ -94,6 +98,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            white-space: nowrap;
         }
 
         .tab-btn:hover {
@@ -108,8 +113,8 @@
 
         main {
             flex: 1;
-            padding: 24px;
-            max-width: 1500px;
+            padding: 20px 24px;
+            max-width: 1560px;
             margin: 0 auto;
             width: 100%;
         }
@@ -122,13 +127,13 @@
             display: block;
         }
 
-        /* Карточки и сетка */
+        /* Карточки */
         .card {
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 8px;
             padding: 20px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         .card-header {
@@ -138,6 +143,8 @@
             margin-bottom: 16px;
             padding-bottom: 12px;
             border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .card-title {
@@ -148,17 +155,17 @@
             gap: 8px;
         }
 
-        /* Панель управления планированием */
+        /* Панель управления */
         .control-bar {
             display: flex;
             flex-wrap: wrap;
             gap: 16px;
-            align-items: center;
+            align-items: flex-end;
             background-color: var(--bg-input);
             padding: 14px 18px;
             border-radius: 6px;
             border: 1px solid var(--border-color);
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .form-group {
@@ -168,7 +175,7 @@
         }
 
         label {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             color: var(--text-muted);
             text-transform: uppercase;
@@ -181,7 +188,7 @@
             color: var(--text-main);
             padding: 8px 12px;
             border-radius: 4px;
-            font-size: 14px;
+            font-size: 13px;
             outline: none;
         }
 
@@ -194,7 +201,8 @@
             font-weight: 600;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            justify-content: center;
+            gap: 6px;
             transition: all 0.2s;
         }
 
@@ -208,6 +216,17 @@
             background-color: var(--accent-green-hover);
         }
 
+        .btn-blue {
+            background-color: rgba(52, 152, 219, 0.18);
+            border: 1px solid var(--accent-blue);
+            color: #7cc4f5;
+        }
+
+        .btn-blue:hover {
+            background-color: var(--accent-blue);
+            color: #fff;
+        }
+
         .btn-outline {
             background-color: transparent;
             border: 1px solid var(--border-color);
@@ -215,6 +234,12 @@
 
         .btn-outline:hover {
             border-color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
         }
 
         .btn-danger {
@@ -231,41 +256,122 @@
         /* KPI Метрики */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
         }
 
         .kpi-card {
             background-color: var(--bg-input);
             border: 1px solid var(--border-color);
             border-radius: 6px;
-            padding: 16px;
+            padding: 14px 16px;
             border-left: 4px solid var(--accent-green);
         }
 
-        .kpi-card.warning {
-            border-left-color: var(--accent-orange);
-        }
-
-        .kpi-card.danger {
-            border-left-color: var(--accent-red);
-        }
-
-        .kpi-card.blue {
-            border-left-color: var(--accent-blue);
-        }
+        .kpi-card.warning { border-left-color: var(--accent-orange); }
+        .kpi-card.danger { border-left-color: var(--accent-red); }
+        .kpi-card.blue { border-left-color: var(--accent-blue); }
 
         .kpi-label {
             font-size: 12px;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .kpi-val {
-            font-size: 22px;
+            font-size: 21px;
             font-weight: 800;
             color: var(--text-main);
+        }
+
+        /* Загрузка ресурсов (%) */
+        .util-box {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+        }
+
+        .util-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .util-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 10px 18px;
+        }
+
+        .util-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .util-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+
+        .util-name {
+            color: var(--text-main);
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 72%;
+        }
+
+        .util-pct {
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .progress-track {
+            height: 7px;
+            background-color: #121214;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #2a2a32;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.35s ease;
+        }
+
+        /* Панель инструментов над шкалой Ганта */
+        .gantt-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 5px;
         }
 
         /* Таблицы */
@@ -283,13 +389,13 @@
             background-color: var(--bg-input);
             color: var(--text-muted);
             text-align: left;
-            padding: 10px 14px;
+            padding: 10px 12px;
             font-weight: 600;
             border-bottom: 1px solid var(--border-color);
         }
 
         td {
-            padding: 10px 14px;
+            padding: 9px 12px;
             border-bottom: 1px solid var(--border-color);
         }
 
@@ -328,8 +434,8 @@
             border: 1px solid var(--border-color);
             background-color: var(--bg-input);
             border-radius: 6px;
-            min-height: 420px;
-            margin-bottom: 24px;
+            min-height: 460px;
+            margin-bottom: 22px;
         }
 
         .vis-timeline {
@@ -344,11 +450,18 @@
             border-bottom: 1px solid var(--border-color);
             font-weight: 600;
             font-size: 12px;
-            padding: 8px;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .vis-foreground .vis-group {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
         }
 
         .vis-time-axis .vis-text {
             color: var(--text-muted);
+            font-size: 11px;
         }
 
         .vis-item {
@@ -356,26 +469,97 @@
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        .vis-item .vis-item-content {
+            padding: 3px 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .vis-item.item-ontime {
-            background-color: #27ae60;
+            background-color: #218c53;
             border-color: #2ecc71;
             color: #fff;
         }
 
         .vis-item.item-overdue {
-            background-color: #c0392b;
+            background-color: #b83227;
             border-color: #e74c3c;
             color: #fff;
+        }
+
+        .vis-item.vis-selected {
+            border-color: #ffffff !important;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45);
+        }
+
+        div.vis-tooltip {
+            background-color: #16161a !important;
+            color: #f0f0f5 !important;
+            border: 1px solid #3c3c48 !important;
+            border-radius: 6px !important;
+            padding: 10px 12px !important;
+            font-size: 12px !important;
+            line-height: 1.5 !important;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5) !important;
+            white-space: pre-line !important;
+        }
+
+        /* Графики (CSS гистограмма) */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .chart-box {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: var(--text-main);
+        }
+
+        .bar-row {
+            margin-bottom: 12px;
+        }
+
+        .bar-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .bar-track {
+            height: 14px;
+            background-color: #121214;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
         }
 
         /* Форма создания */
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 14px;
         }
 
         .banner-alert {
@@ -398,7 +582,6 @@
             color: var(--accent-red);
         }
 
-        /* Загрузка / Spinner */
         .spinner {
             display: inline-block;
             width: 14px;
@@ -421,20 +604,21 @@
             <div class="logo-badge">LOOM</div>
             <div>
                 <div class="app-title">Loom Production Scheduling APS</div>
-                <div class="app-subtitle">Интеллектуальное планирование и диспетчеризация производства</div>
+                <div class="app-subtitle">Интеллектуальное оперативно-календарное планирование производства</div>
             </div>
         </div>
-        <div>
+        <div style="display: flex; align-items: center; gap: 10px;">
             <span class="badge badge-info">FastAPI + PostgreSQL + Vis.js</span>
+            <span class="badge badge-success">v1.0</span>
         </div>
     </header>
 
     <nav>
-        <button class="tab-btn active" onclick="switchTab('tab-schedule')">📊 Расписание и Гант</button>
-        <button class="tab-btn" onclick="switchTab('tab-orders')">📋 Заказы</button>
-        <button class="tab-btn" onclick="switchTab('tab-resources')">🛠️ Оборудование и персонал</button>
-        <button class="tab-btn" onclick="switchTab('tab-products')">⚙️ Номенклатура и техпроцессы</button>
-        <button class="tab-btn" onclick="switchTab('tab-benchmarks')">⚡ Сравнение правил (Бенчмарк)</button>
+        <button class="tab-btn active" onclick="switchTab('tab-schedule', this)">📊 Расписание и Гант</button>
+        <button class="tab-btn" onclick="switchTab('tab-orders', this)">📋 Заказы</button>
+        <button class="tab-btn" onclick="switchTab('tab-resources', this)">🛠️ Оборудование и персонал</button>
+        <button class="tab-btn" onclick="switchTab('tab-products', this)">⚙️ Номенклатура и техпроцессы</button>
+        <button class="tab-btn" onclick="switchTab('tab-benchmarks', this)">⚡ Итоговый эксперимент и графики</button>
     </nav>
 
     <main>
@@ -444,31 +628,41 @@
         <div id="tab-schedule" class="tab-content active">
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">Параметры планирования производства</div>
-                    <div>
-                        <button class="btn btn-outline" onclick="exportScheduleCSV()">📥 Скачать schedule.csv</button>
+                    <div class="card-title">Параметры планирования и управления наборами</div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn btn-outline btn-sm" onclick="loadDatasetPreset('base')">Набор: Базовый (10)</button>
+                        <button class="btn btn-outline btn-sm" onclick="loadDatasetPreset('small')">Малый (10)</button>
+                        <button class="btn btn-blue btn-sm" onclick="loadDatasetPreset('medium')">Средний (30 заказов)</button>
+                        <button class="btn btn-outline btn-sm" onclick="loadDatasetPreset('large')">Большой (50)</button>
+                        <button class="btn btn-outline btn-sm" onclick="exportScheduleCSV()">📥 Скачать schedule.csv</button>
                     </div>
                 </div>
 
                 <div class="control-bar">
                     <div class="form-group">
                         <label>Метод планирования</label>
-                        <select id="schedule-method">
+                        <select id="schedule-method" onchange="toggleOptParams()">
                             <option value="ANNEALING" selected>🔥 Имитация отжига (Simulated Annealing)</option>
                             <option value="WSPT">⚖️ WSPT (Взвешенная длительность)</option>
                             <option value="EDD">⏰ EDD (По ближайшему дедлайну)</option>
                             <option value="SPT">⚡ SPT (Сначала короткие заказы)</option>
                             <option value="FIFO">📥 FIFO (По порядку поступления)</option>
                             <option value="LPT">⏳ LPT (Сначала длительные заказы)</option>
+                            <option value="LEGACY">🏛️ Исходный жадный (1-й семестр)</option>
                         </select>
                     </div>
 
                     <div class="form-group" id="opt-params">
-                        <label>Лимит времени отжига (сек)</label>
-                        <input type="number" id="opt-time-limit" value="3.0" min="0.5" max="30" step="0.5" style="width: 120px;">
+                        <label>Лимит времени (сек)</label>
+                        <input type="number" id="opt-time-limit" value="3.5" min="0.5" max="30" step="0.5" style="width: 110px;">
                     </div>
 
-                    <div class="form-group" style="align-self: flex-end;">
+                    <div class="form-group" id="opt-temp-wrap">
+                        <label>Нач. температура (T0)</label>
+                        <input type="number" id="opt-temp" value="50000" min="100" max="500000" step="1000" style="width: 120px;">
+                    </div>
+
+                    <div class="form-group">
                         <button class="btn btn-primary" id="btn-run-schedule" onclick="runScheduling()">
                             🚀 Построить расписание
                         </button>
@@ -478,30 +672,59 @@
                 <!-- Блок показателей KPI -->
                 <div class="kpi-grid">
                     <div class="kpi-card danger" id="kpi-penalty-card">
-                        <div class="kpi-label">Суммарный штраф за срыв сроков</div>
-                        <div class="kpi-val" id="kpi-penalty">0.00 ₽</div>
+                        <div class="kpi-label">Суммарный взвешенный штраф</div>
+                        <div class="kpi-val" id="kpi-penalty">—</div>
                     </div>
                     <div class="kpi-card warning">
                         <div class="kpi-label">Просроченных заказов</div>
-                        <div class="kpi-val" id="kpi-overdue">0</div>
+                        <div class="kpi-val" id="kpi-overdue">—</div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-label">Максимальное опоздание</div>
-                        <div class="kpi-val" id="kpi-maxlat">0 ч</div>
+                        <div class="kpi-val" id="kpi-maxlat">—</div>
                     </div>
                     <div class="kpi-card blue">
-                        <div class="kpi-label">Окончание цикла (Makespan)</div>
+                        <div class="kpi-label">Окончание последней операции</div>
                         <div class="kpi-val" id="kpi-makespan">—</div>
                     </div>
                 </div>
 
-                <!-- Контейнер диаграммы Ганта на vis.js -->
-                <div class="card-title" style="margin-bottom: 10px;">Интерактивная диаграмма Ганта (Загрузка мощностей)</div>
+                <!-- Загрузка ресурсов в % -->
+                <div class="util-box" id="util-box" style="display: none;">
+                    <div class="util-header">
+                        <div class="card-title" style="font-size: 14px;">📊 Загрузка ресурсов за горизонт планирования (%)</div>
+                        <span style="font-size: 12px; color: var(--text-muted);" id="util-horizon-info"></span>
+                    </div>
+                    <div class="util-grid" id="util-grid"></div>
+                </div>
+
+                <!-- Инструменты временной шкалы -->
+                <div class="gantt-toolbar">
+                    <div class="card-title">Временная шкала расписания (vis.js Timeline)</div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <div class="legend">
+                            <span><span class="legend-dot" style="background: #218c53; border: 1px solid #2ecc71;"></span>Заказ в срок</span>
+                            <span><span class="legend-dot" style="background: #b83227; border: 1px solid #e74c3c;"></span>Просроченный заказ</span>
+                        </div>
+                        <select id="gantt-filter" onchange="applyGanttFilter()" style="padding: 5px 8px; font-size: 12px;">
+                            <option value="all">Все ресурсы</option>
+                            <option value="станок">Только станки</option>
+                            <option value="сотрудник">Только сотрудники</option>
+                        </select>
+                        <button class="btn btn-outline btn-sm" onclick="zoomGantt(0.7)">🔍+</button>
+                        <button class="btn btn-outline btn-sm" onclick="zoomGantt(1.4)">🔍-</button>
+                        <button class="btn btn-outline btn-sm" onclick="fitGantt()">📐 Показать всё</button>
+                    </div>
+                </div>
+
                 <div id="gantt-container"></div>
 
                 <!-- Таблица элементов расписания -->
-                <div class="card-title" style="margin-bottom: 10px;">Детализированный производственный план</div>
-                <div class="table-responsive">
+                <div class="card-header" style="margin-top: 8px;">
+                    <div class="card-title">Детализированный производственный план</div>
+                    <input type="text" id="schedule-search" placeholder="Поиск по заказу, операции или ресурсу..." oninput="filterScheduleTable()" style="width: 280px;">
+                </div>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
                     <table id="schedule-table">
                         <thead>
                             <tr>
@@ -512,7 +735,7 @@
                                 <th>Оборудование</th>
                                 <th>Время старта</th>
                                 <th>Время завершения</th>
-                                <th>Статус сдачи</th>
+                                <th>Статус заказа</th>
                             </tr>
                         </thead>
                         <tbody id="schedule-table-body">
@@ -568,7 +791,7 @@
                 <div class="card-header">
                     <div class="card-title">Импорт заказов из CSV</div>
                 </div>
-                <div style="display: flex; gap: 12px; align-items: center;">
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
                     <input type="file" id="csv-order-file" accept=".csv" style="max-width: 400px;">
                     <button class="btn btn-outline" onclick="uploadOrdersCSV()">📤 Загрузить CSV</button>
                 </div>
@@ -577,8 +800,8 @@
 
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">Текущий пул производственных заказов</div>
-                    <button class="btn btn-outline" onclick="loadOrders()">🔄 Обновить</button>
+                    <div class="card-title">Текущий пул производственных заказов (<span id="orders-count">0</span>)</div>
+                    <button class="btn btn-outline btn-sm" onclick="loadOrders()">🔄 Обновить</button>
                 </div>
                 <div class="table-responsive">
                     <table>
@@ -612,7 +835,7 @@
                     <div class="form-grid">
                         <div class="form-group">
                             <label>Наименование / ФИО</label>
-                            <input type="text" id="res-name" required placeholder="Например: Иванов И.И. или Токарный станок 16К20">
+                            <input type="text" id="res-name" required placeholder="Например: Смирнов А.А. или Станок 16К20">
                         </div>
                         <div class="form-group">
                             <label>Категория</label>
@@ -637,7 +860,7 @@
             <div class="card">
                 <div class="card-header">
                     <div class="card-title">Штатное расписание и станочный парк</div>
-                    <button class="btn btn-outline" onclick="loadResources()">🔄 Обновить</button>
+                    <button class="btn btn-outline btn-sm" onclick="loadResources()">🔄 Обновить</button>
                 </div>
                 <div class="table-responsive">
                     <table>
@@ -658,41 +881,135 @@
             </div>
         </div>
 
-        <!-- ==================== ВКЛАДКА 4: НОМЕНКЛАТУРА ==================== -->
+        <!-- ==================== ВКЛАДКА 4: НОМЕНКЛАТУРА И ТЕХПРОЦЕССЫ ==================== -->
         <div id="tab-products" class="tab-content">
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">Номенклатурный справочник изделий и маршрутные карты</div>
+                    <div class="card-title">Создать новое изделие</div>
+                </div>
+                <form onsubmit="handleCreateProduct(event)" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+                    <div class="form-group" style="flex: 1; min-width: 220px;">
+                        <label>Наименование изделия</label>
+                        <input type="text" id="prod-name" required placeholder="Например: Шестерня приводная">
+                    </div>
+                    <div class="form-group" style="flex: 2; min-width: 260px;">
+                        <label>Техническое описание</label>
+                        <input type="text" id="prod-desc" placeholder="Краткое описание детали/узла">
+                    </div>
+                    <button type="submit" class="btn btn-primary">➕ Создать изделие</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Добавить операцию в техпроцесс изделия</div>
+                </div>
+                <form onsubmit="handleCreateOperation(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Изделие</label>
+                            <select id="op-product" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Номер шага</label>
+                            <input type="number" id="op-step" value="1" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Название операции</label>
+                            <input type="text" id="op-name" required placeholder="Токарная обработка">
+                        </div>
+                        <div class="form-group">
+                            <label>Длительность (ч)</label>
+                            <input type="number" id="op-duration" value="2" min="1" max="8" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Требуемый сотрудник</label>
+                            <input type="text" id="op-emp-type" required placeholder="токарь, фрезеровщик, контролёр ОТК">
+                        </div>
+                        <div class="form-group">
+                            <label>Требуемый станок (пусто = вручную)</label>
+                            <input type="text" id="op-mach-type" placeholder="токарный станок (или пусто)">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">➕ Добавить шаг техпроцесса</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Номенклатурный справочник и маршрутные карты</div>
+                    <button class="btn btn-outline btn-sm" onclick="loadProducts()">🔄 Обновить</button>
                 </div>
                 <div id="products-catalog-container"></div>
             </div>
         </div>
 
-        <!-- ==================== ВКЛАДКА 5: БЕНЧМАРК ==================== -->
+        <!-- ==================== ВКЛАДКА 5: ИТОГОВЫЙ ЭКСПЕРИМЕНТ ==================== -->
         <div id="tab-benchmarks" class="tab-content">
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">Сравнительный анализ эвристик и алгоритма оптимизации</div>
+                    <div class="card-title">Сравнение подходов на 3 наборах данных (Задание №5)</div>
+                    <span class="badge badge-info">5 прогонов Simulated Annealing с разными random.seed</span>
                 </div>
-                <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">
-                    В соответствии с заданием №2 и №3, ниже представлены результаты работы 5 конструктивных правил приоритета на сгенерированных наборах данных разного масштаба при высокой загрузке оборудования.
+                <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 18px;">
+                    Сравнение исходного жадного алгоритма 1-го семестра (Приоритет + EDD), лучшей конструктивной эвристики и метаэвристики Имитации отжига (Simulated Annealing, T₀=50000, r=0.997, 4000 итераций).
                 </p>
+
+                <!-- Графики сравнения штрафов средствами HTML/CSS -->
+                <div class="chart-grid" id="experiment-charts"></div>
+
+                <div class="card-title" style="margin-bottom: 10px;">Итоговая сводная таблица сравнения трех подходов</div>
+                <div class="table-responsive" style="margin-bottom: 24px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Набор данных</th>
+                                <th>Подход</th>
+                                <th>Лучший штраф (руб.)</th>
+                                <th>Средний штраф (руб.)</th>
+                                <th>Худший штраф (руб.)</th>
+                                <th>Просрочено</th>
+                                <th>Makespan</th>
+                                <th>Время (мс)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exp-summary-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="card-title" style="margin-bottom: 10px;">Подбор параметров алгоритма Имитации отжига (набор 50 заказов, старт с исходного)</div>
+                <div class="table-responsive" style="margin-bottom: 24px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Конфигурация параметров</th>
+                                <th>Нач. температура T₀</th>
+                                <th>Охлаждение</th>
+                                <th>Итераций</th>
+                                <th>Итоговый штраф (руб.)</th>
+                                <th>Просрочено</th>
+                                <th>Время (сек)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exp-tuning-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="card-title" style="margin-bottom: 10px;">Сравнение 5 правил приоритета (Эвристики)</div>
                 <div class="table-responsive">
                     <table>
                         <thead>
                             <tr>
-                                <th>Правило / Алгоритм</th>
                                 <th>Набор данных</th>
-                                <th>Суммарный штраф (руб.)</th>
-                                <th>Сорвано заказов</th>
-                                <th>Макс. опоздание (ч)</th>
-                                <th>Дата окончания</th>
-                                <th>Время расчета</th>
+                                <th>Правило</th>
+                                <th>Взвешенный штраф (руб.)</th>
+                                <th>Просрочено</th>
+                                <th>Макс. просрочка (ч)</th>
+                                <th>Makespan</th>
+                                <th>Время (мс)</th>
                             </tr>
                         </thead>
-                        <tbody id="bench-table-body">
-                            <!-- Данные будут подгружены -->
-                        </tbody>
+                        <tbody id="exp-heuristics-body"></tbody>
                     </table>
                 </div>
             </div>
@@ -701,37 +1018,39 @@
     </main>
 
     <script>
-        // Инициализация дат по умолчанию в форме создания заказа
-        document.addEventListener("DOMContentLoaded", () => {
-            const now = new Date();
-            const tomorrow = new Date(now.getTime() + 24 * 3600 * 1000);
-            
-            // Формат YYYY-MM-DDTHH:MM
-            const formatForInput = (d) => {
-                const pad = (n) => n < 10 ? '0' + n : n;
-                return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
-            };
+        let timeline = null;
+        let lastTimelineData = null;
+        let lastScheduleRows = [];
 
+        document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("ord-start").value = "2026-10-01T08:00";
             document.getElementById("ord-deadline").value = "2026-10-02T16:00";
 
+            toggleOptParams();
             loadProducts();
             loadOrders();
             loadResources();
             loadTimelineAndSchedule();
-            loadBenchmarkTable();
+            loadExperimentResults();
         });
 
-        function switchTab(tabId) {
+        function switchTab(tabId, btnEl) {
             document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
             document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
 
-            event.currentTarget.classList.add("active");
+            if (btnEl) btnEl.classList.add("active");
             document.getElementById(tabId).classList.add("active");
 
             if (tabId === "tab-schedule" && timeline) {
-                setTimeout(() => timeline.redraw(), 100);
+                setTimeout(() => timeline.redraw(), 120);
             }
+        }
+
+        function toggleOptParams() {
+            const val = document.getElementById("schedule-method").value;
+            const isSA = (val === "ANNEALING");
+            document.getElementById("opt-params").style.display = isSA ? "flex" : "none";
+            document.getElementById("opt-temp-wrap").style.display = isSA ? "flex" : "none";
         }
 
         function showAlert(msg, isError = false) {
@@ -739,109 +1058,222 @@
             box.textContent = msg;
             box.className = `banner-alert ${isError ? 'error' : 'success'}`;
             box.style.display = "block";
-            setTimeout(() => { box.style.display = "none"; }, 5000);
+            setTimeout(() => { box.style.display = "none"; }, 5500);
         }
 
-        // ==================== VIS.JS TIMELINE ====================
-        let timeline = null;
-
+        // ==================== СТАТИСТИКА И ВРЕМЕННАЯ ШКАЛА ====================
         async function loadTimelineAndSchedule() {
+            await Promise.all([loadStats(), loadTimeline(), loadScheduleTable()]);
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch("/api/schedule/stats");
+                if (!res.ok) {
+                    document.getElementById("kpi-penalty").textContent = "—";
+                    document.getElementById("kpi-overdue").textContent = "—";
+                    document.getElementById("kpi-maxlat").textContent = "—";
+                    document.getElementById("kpi-makespan").textContent = "—";
+                    document.getElementById("util-box").style.display = "none";
+                    return;
+                }
+                const s = await res.json();
+                document.getElementById("kpi-penalty").textContent = `${Number(s.total_penalty).toLocaleString('ru-RU', {minimumFractionDigits: 2})} ₽`;
+                document.getElementById("kpi-overdue").textContent = `${s.overdue_count} из ${s.total_orders}`;
+                document.getElementById("kpi-maxlat").textContent = `${s.max_lateness} ч`;
+                document.getElementById("kpi-makespan").textContent = s.makespan;
+
+                // Отображаем загрузку ресурсов в %
+                const utilBox = document.getElementById("util-box");
+                const utilGrid = document.getElementById("util-grid");
+                document.getElementById("util-horizon-info").textContent =
+                    `Горизонт: ${s.horizon_days} раб. дн. (${s.available_hours_per_resource} ч/ресурс)`;
+
+                utilGrid.innerHTML = s.resource_utilization.map(r => {
+                    const pct = Math.min(100, Math.max(0, r.utilization_pct));
+                    let color = "#2ecc71";
+                    if (pct >= 80) color = "#e74c3c";
+                    else if (pct >= 50) color = "#f39c12";
+                    else if (pct === 0) color = "#555566";
+
+                    const icon = r.category === "станок" ? "🛠️" : "👤";
+                    return `
+                        <div class="util-item">
+                            <div class="util-meta">
+                                <span class="util-name" title="${r.name} (${r.type})">${icon} ${r.name}</span>
+                                <span class="util-pct" style="color: ${color};">${pct}% (${r.busy_hours} ч)</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width: ${pct}%; background-color: ${color};"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+                utilBox.style.display = "block";
+            } catch (err) {
+                console.warn("Stats:", err);
+            }
+        }
+
+        async function loadTimeline() {
             try {
                 const res = await fetch("/api/schedule/timeline");
                 if (!res.ok) {
-                    document.getElementById("schedule-table-body").innerHTML = 
-                        `<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Расписание еще не построено. Выберите метод и нажмите «Построить расписание».</td></tr>`;
+                    if (timeline) { timeline.destroy(); timeline = null; }
+                    document.getElementById("gantt-container").innerHTML =
+                        `<div style="padding: 60px; text-align: center; color: var(--text-muted);">Расписание еще не сформировано.</div>`;
                     return;
                 }
-                const data = await res.json();
-
-                // Отрисовка vis.js Timeline
-                const container = document.getElementById("gantt-container");
-                const groups = new vis.DataSet(data.groups);
-                const items = new vis.DataSet(data.items);
-
-                const options = {
-                    orientation: 'top',
-                    stack: false,
-                    selectable: true,
-                    multiselect: false,
-                    zoomMin: 1000 * 60 * 60 * 2, // 2 часа минимум
-                    zoomMax: 1000 * 60 * 60 * 24 * 31, // месяц максимум
-                    format: {
-                        minorLabels: {
-                            minute: 'HH:mm',
-                            hour: 'HH:mm',
-                            day: 'D MMM (ddd)'
-                        }
-                    }
-                };
-
-                if (timeline) {
-                    timeline.destroy();
-                }
-                timeline = new vis.Timeline(container, items, groups, options);
-
-                // Загружаем данные в таблицу расписания
-                loadScheduleTable();
+                lastTimelineData = await res.json();
+                renderGantt(lastTimelineData);
             } catch (err) {
-                console.warn("Timeline data:", err);
+                console.warn("Timeline:", err);
             }
+        }
+
+        function renderGantt(data) {
+            const filterCat = document.getElementById("gantt-filter").value;
+            const filteredGroups = filterCat === "all"
+                ? data.groups
+                : data.groups.filter(g => g.type === filterCat);
+            const allowedIds = new Set(filteredGroups.map(g => g.id));
+            const filteredItems = data.items.filter(it => allowedIds.has(it.group));
+
+            const container = document.getElementById("gantt-container");
+            container.innerHTML = "";
+
+            const groups = new vis.DataSet(filteredGroups);
+            const items = new vis.DataSet(filteredItems);
+
+            const options = {
+                orientation: 'top',
+                stack: false,
+                selectable: true,
+                multiselect: false,
+                horizontalScroll: true,
+                verticalScroll: true,
+                maxHeight: '620px',
+                zoomMin: 1000 * 60 * 60 * 2,
+                zoomMax: 1000 * 60 * 60 * 24 * 60,
+                tooltip: {
+                    followMouse: true,
+                    overflowMethod: 'cap'
+                },
+                format: {
+                    minorLabels: {
+                        minute: 'HH:mm',
+                        hour: 'HH:mm',
+                        day: 'D MMM'
+                    }
+                }
+            };
+
+            if (timeline) {
+                timeline.destroy();
+            }
+            timeline = new vis.Timeline(container, items, groups, options);
+        }
+
+        function applyGanttFilter() {
+            if (lastTimelineData) renderGantt(lastTimelineData);
+        }
+
+        function zoomGantt(factor) {
+            if (!timeline) return;
+            const range = timeline.getWindow();
+            const center = (range.start.getTime() + range.end.getTime()) / 2;
+            const half = ((range.end.getTime() - range.start.getTime()) / 2) * factor;
+            timeline.setWindow(new Date(center - half), new Date(center + half), { animation: true });
+        }
+
+        function fitGantt() {
+            if (timeline) timeline.fit({ animation: true });
         }
 
         async function loadScheduleTable() {
             try {
                 const res = await fetch("/api/schedule");
-                if (!res.ok) return;
-                const items = await res.json();
-
-                const tbody = document.getElementById("schedule-table-body");
-                tbody.innerHTML = "";
-
-                let totalPen = 0;
-                let overdueCount = 0;
-                let maxLat = 0;
-
-                items.forEach(it => {
-                    const st = new Date(it.start_time);
-                    const et = new Date(it.end_time);
-                    const dl = new Date(it.deadline);
-                    const isOverdue = et > dl;
-
-                    if (isOverdue) {
-                        overdueCount++;
-                        const latH = (et - dl) / (1000 * 3600);
-                        if (latH > maxLat) maxLat = latH;
-                    }
-
-                    const tr = document.createElement("tr");
-                    tr.innerHTML = `
-                        <td><b>${it.order_number}</b></td>
-                        <td>${it.step_number}</td>
-                        <td>${it.operation_name}</td>
-                        <td>${it.employee_name}</td>
-                        <td>${it.machine_name}</td>
-                        <td>${st.toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</td>
-                        <td>${et.toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</td>
-                        <td><span class="badge ${isOverdue ? 'badge-danger' : 'badge-success'}">${isOverdue ? '⚠️ Просрочен' : '✅ В срок'}</span></td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-
-                if (items.length > 0) {
-                    const lastEt = new Date(items[items.length - 1].end_time);
-                    document.getElementById("kpi-makespan").textContent = lastEt.toLocaleDateString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+                if (!res.ok) {
+                    document.getElementById("schedule-table-body").innerHTML =
+                        `<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Расписание еще не построено. Выберите метод и нажмите «Построить расписание».</td></tr>`;
+                    return;
                 }
+                lastScheduleRows = await res.json();
+                filterScheduleTable();
             } catch (err) {
                 console.error(err);
             }
         }
 
-        // ==================== ЗАПУСК ПЛАНИРОВАНИЯ ====================
+        function filterScheduleTable() {
+            const q = document.getElementById("schedule-search").value.trim().toLowerCase();
+            const tbody = document.getElementById("schedule-table-body");
+            tbody.innerHTML = "";
+
+            // Определяем просрочку на уровне всего заказа
+            const orderMaxEnd = {};
+            lastScheduleRows.forEach(it => {
+                const et = new Date(it.end_time).getTime();
+                if (!orderMaxEnd[it.order_number] || et > orderMaxEnd[it.order_number]) {
+                    orderMaxEnd[it.order_number] = et;
+                }
+            });
+
+            const filtered = lastScheduleRows.filter(it => {
+                if (!q) return true;
+                return (
+                    it.order_number.toLowerCase().includes(q) ||
+                    it.operation_name.toLowerCase().includes(q) ||
+                    it.employee_name.toLowerCase().includes(q) ||
+                    it.machine_name.toLowerCase().includes(q)
+                );
+            });
+
+            filtered.forEach(it => {
+                const st = new Date(it.start_time);
+                const et = new Date(it.end_time);
+                const dl = new Date(it.deadline).getTime();
+                const isOrderOverdue = orderMaxEnd[it.order_number] > dl;
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><b>${it.order_number}</b></td>
+                    <td>${it.step_number}</td>
+                    <td>${it.operation_name}</td>
+                    <td>${it.employee_name}</td>
+                    <td>${it.machine_name}</td>
+                    <td>${st.toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</td>
+                    <td>${et.toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</td>
+                    <td><span class="badge ${isOrderOverdue ? 'badge-danger' : 'badge-success'}">${isOrderOverdue ? '⚠️ Просрочен' : '✅ В срок'}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==================== ЗАПУСК ПЛАНИРОВАНИЯ И ПРЕСЕТЫ ====================
+        async function loadDatasetPreset(name) {
+            try {
+                const res = await fetch(`/api/datasets/load/${name}`, { method: "POST" });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAlert(data.detail || "Ошибка загрузки набора", true);
+                    return;
+                }
+                showAlert(`Загружен набор «${name}»: заказов ${data.orders_count}. Запустите построение расписания!`);
+                await Promise.all([loadOrders(), loadResources(), loadProducts()]);
+                // Сразу пересчитаем расписание выбранным методом для удобства
+                await runScheduling();
+            } catch (err) {
+                showAlert(`Ошибка сети: ${err.message}`, true);
+            }
+        }
+
         async function runScheduling() {
             const method = document.getElementById("schedule-method").value;
-            const timeLimit = parseFloat(document.getElementById("opt-time-limit").value) || 3.0;
+            const timeLimit = parseFloat(document.getElementById("opt-time-limit").value) || 3.5;
+            const initialTemp = parseFloat(document.getElementById("opt-temp").value) || 50000.0;
             const btn = document.getElementById("btn-run-schedule");
-            
+
             btn.innerHTML = `<span class="spinner"></span> Расчет...`;
             btn.disabled = true;
 
@@ -852,7 +1284,9 @@
                     body: JSON.stringify({
                         rule: method,
                         time_limit: timeLimit,
-                        max_iterations: 2000
+                        initial_temp: initialTemp,
+                        cooling_rate: 0.997,
+                        max_iterations: 4000
                     })
                 });
 
@@ -862,16 +1296,7 @@
                     return;
                 }
 
-                showAlert(`Расписание успешно построено! Метод: ${data.method}`);
-                
-                // Обновляем KPI
-                const m = data.metrics || {};
-                document.getElementById("kpi-penalty").textContent = `${Number(m.penalty || 0).toLocaleString('ru-RU', {minimumFractionDigits: 2})} ₽`;
-                document.getElementById("kpi-overdue").textContent = m.overdue_count || 0;
-                document.getElementById("kpi-maxlat").textContent = `${m.max_lateness || 0} ч`;
-                document.getElementById("kpi-makespan").textContent = m.makespan || "—";
-
-                // Перерисовываем диаграмму и таблицу
+                showAlert(`Расписание построено! ${data.method} (${data.calculation_time_sec} сек)`);
                 await loadTimelineAndSchedule();
             } catch (err) {
                 showAlert(`Сетевая ошибка: ${err.message}`, true);
@@ -890,6 +1315,7 @@
             try {
                 const res = await fetch("/api/orders");
                 const orders = await res.json();
+                document.getElementById("orders-count").textContent = orders.length;
                 const tbody = document.getElementById("orders-table-body");
                 tbody.innerHTML = "";
 
@@ -908,7 +1334,7 @@
                         <td>${dl.toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</td>
                         <td><span class="badge badge-info">${o.status}</span></td>
                         <td>
-                            <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px;" onclick="deleteOrder(${o.id})">Удалить</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteOrder(${o.id})">Удалить</button>
                         </td>
                     `;
                     tbody.appendChild(tr);
@@ -1013,7 +1439,7 @@
                         <td>${r.priority}</td>
                         <td>${r.is_active ? 'Активен' : 'Отключен'}</td>
                         <td>
-                            <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px;" onclick="deleteResource(${r.id})">Удалить</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteResource(${r.id})">Удалить</button>
                         </td>
                     `;
                     tbody.appendChild(tr);
@@ -1060,30 +1486,33 @@
                     showAlert(`Ресурс #${id} удален`);
                     loadResources();
                 } else {
-                    showAlert("Ошибка при удалении ресурса", true);
+                    const err = await res.json();
+                    showAlert(err.detail || "Ошибка при удалении ресурса (возможно, используется в расписании)", true);
                 }
             } catch (err) {
                 showAlert(err.message, true);
             }
         }
 
-        // ==================== ПРОДУКТЫ И ОПЕРАЦИИ ====================
+        // ==================== ИЗДЕЛИЯ И ТЕХПРОЦЕССЫ ====================
         async function loadProducts() {
             try {
                 const res = await fetch("/api/products");
                 const prods = await res.json();
 
-                // Заполняем select в форме заказов
-                const select = document.getElementById("ord-product");
-                select.innerHTML = "";
-                prods.forEach(p => {
-                    const opt = document.createElement("option");
-                    opt.value = p.id;
-                    opt.textContent = `${p.id}. ${p.name}`;
-                    select.appendChild(opt);
+                ["ord-product", "op-product"].forEach(selId => {
+                    const select = document.getElementById(selId);
+                    const prev = select.value;
+                    select.innerHTML = "";
+                    prods.forEach(p => {
+                        const opt = document.createElement("option");
+                        opt.value = p.id;
+                        opt.textContent = `${p.id}. ${p.name}`;
+                        select.appendChild(opt);
+                    });
+                    if (prev) select.value = prev;
                 });
 
-                // Заполняем каталог с операциями
                 const container = document.getElementById("products-catalog-container");
                 container.innerHTML = "";
 
@@ -1091,20 +1520,23 @@
                     const opsRes = await fetch(`/api/products/${p.id}/operations`);
                     const ops = await opsRes.json();
 
-                    let opsHtml = ops.map(o => `
+                    let opsHtml = ops.length ? ops.map(o => `
                         <tr>
                             <td>Шаг ${o.step_number}</td>
                             <td><b>${o.name}</b></td>
                             <td>⏱️ ${o.duration} ч.</td>
                             <td>👤 ${o.required_emp_type}</td>
                             <td>🛠️ ${o.required_mach_type || 'Вручную'}</td>
+                            <td><button class="btn btn-danger btn-sm" onclick="deleteOperation(${o.id})">Удалить</button></td>
                         </tr>
-                    `).join("");
+                    `).join("") : `<tr><td colspan="6" style="color: var(--text-muted); text-align: center;">Операции еще не добавлены</td></tr>`;
 
                     const div = document.createElement("div");
                     div.style.marginBottom = "20px";
                     div.innerHTML = `
-                        <h3 style="color: var(--accent-green); margin-bottom: 6px;">${p.name} <span style="font-size: 12px; color: var(--text-muted); font-weight: normal;">${p.description || ''}</span></h3>
+                        <h3 style="color: var(--accent-green); margin-bottom: 6px;">${p.id}. ${p.name}
+                            <span style="font-size: 12px; color: var(--text-muted); font-weight: normal;">${p.description || ''}</span>
+                        </h3>
                         <div class="table-responsive">
                             <table>
                                 <thead>
@@ -1114,6 +1546,7 @@
                                         <th>Длительность</th>
                                         <th>Требуемый сотрудник</th>
                                         <th>Требуемый станок</th>
+                                        <th>Действие</th>
                                     </tr>
                                 </thead>
                                 <tbody>${opsHtml}</tbody>
@@ -1127,38 +1560,162 @@
             }
         }
 
-        // ==================== БЕНЧМАРК ТАБЛИЦА ====================
-        function loadBenchmarkTable() {
-            const tbody = document.getElementById("bench-table-body");
-            const data = [
-                { r: "FIFO", d: "Малый (10)", pen: "55,000.00 ₽", over: 2, lat: "26.0 ч", mk: "05.10 14:00", t: "0.69 мс" },
-                { r: "EDD",  d: "Малый (10)", pen: "7,700.00 ₽",  over: 3, lat: "2.0 ч",  mk: "05.10 14:00", t: "0.67 мс" },
-                { r: "SPT",  d: "Малый (10)", pen: "7,700.00 ₽",  over: 3, lat: "2.0 ч",  mk: "05.10 14:00", t: "0.64 мс" },
-                { r: "LPT",  d: "Малый (10)", pen: "7,700.00 ₽",  over: 3, lat: "2.0 ч",  mk: "05.10 14:00", t: "0.62 мс" },
-                { r: "WSPT", d: "Малый (10)", pen: "7,700.00 ₽",  over: 3, lat: "2.0 ч",  mk: "05.10 14:00", t: "0.61 мс" },
-                { r: "FIFO", d: "Средний (25)", pen: "24,000.00 ₽", over: 2, lat: "50.0 ч", mk: "09.10 14:00", t: "1.99 мс" },
-                { r: "EDD",  d: "Средний (25)", pen: "27,600.00 ₽", over: 3, lat: "26.0 ч", mk: "09.10 14:00", t: "2.08 мс" },
-                { r: "SPT",  d: "Средний (25)", pen: "15,200.00 ₽", over: 3, lat: "26.0 ч", mk: "09.10 14:00", t: "2.01 мс" },
-                { r: "LPT",  d: "Средний (25)", pen: "15,200.00 ₽", over: 3, lat: "26.0 ч", mk: "09.10 14:00", t: "2.06 мс" },
-                { r: "WSPT", d: "Средний (25)", pen: "293,600.00 ₽", over: 7, lat: "91.0 ч", mk: "09.10 14:00", t: "2.33 мс" },
-                { r: "FIFO", d: "Большой (50)", pen: "506,350.00 ₽", over: 17, lat: "74.0 ч", mk: "18.10 14:00", t: "4.62 мс" },
-                { r: "EDD",  d: "Большой (50)", pen: "508,600.00 ₽", over: 14, lat: "50.0 ч", mk: "18.10 14:00", t: "4.70 мс" },
-                { r: "SPT",  d: "Большой (50)", pen: "542,600.00 ₽", over: 14, lat: "50.0 ч", mk: "18.10 14:00", t: "4.56 мс" },
-                { r: "LPT",  d: "Большой (50)", pen: "542,600.00 ₽", over: 14, lat: "50.0 ч", mk: "18.10 14:00", t: "5.13 мс" },
-                { r: "WSPT", d: "Большой (50)", pen: "660,300.00 ₽", over: 12, lat: "170.0 ч", mk: "18.10 14:00", t: "4.76 мс" },
-            ];
+        async function handleCreateProduct(e) {
+            e.preventDefault();
+            const body = {
+                name: document.getElementById("prod-name").value.trim(),
+                description: document.getElementById("prod-desc").value.trim()
+            };
+            try {
+                const res = await fetch("/api/products", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showAlert(`Изделие «${data.name}» создано!`);
+                    document.getElementById("prod-name").value = "";
+                    document.getElementById("prod-desc").value = "";
+                    loadProducts();
+                } else {
+                    showAlert(data.detail || "Ошибка создания изделия", true);
+                }
+            } catch (err) {
+                showAlert(err.message, true);
+            }
+        }
 
-            tbody.innerHTML = data.map(row => `
-                <tr>
-                    <td><b>${row.r}</b></td>
-                    <td>${row.d}</td>
-                    <td style="color: var(--accent-orange); font-weight: 700;">${row.pen}</td>
-                    <td>${row.over}</td>
-                    <td>${row.lat}</td>
-                    <td>${row.mk}</td>
-                    <td>${row.t}</td>
-                </tr>
-            `).join("");
+        async function handleCreateOperation(e) {
+            e.preventDefault();
+            const prodId = parseInt(document.getElementById("op-product").value);
+            const machRaw = document.getElementById("op-mach-type").value.trim();
+            const body = {
+                step_number: parseInt(document.getElementById("op-step").value),
+                name: document.getElementById("op-name").value.trim(),
+                duration: parseInt(document.getElementById("op-duration").value),
+                required_emp_type: document.getElementById("op-emp-type").value.trim(),
+                required_mach_type: machRaw ? machRaw : null
+            };
+            try {
+                const res = await fetch(`/api/products/${prodId}/operations`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showAlert(`Операция «${data.name}» добавлена!`);
+                    document.getElementById("op-name").value = "";
+                    document.getElementById("op-step").value = parseInt(document.getElementById("op-step").value) + 1;
+                    loadProducts();
+                } else {
+                    showAlert(data.detail || "Ошибка добавления операции", true);
+                }
+            } catch (err) {
+                showAlert(err.message, true);
+            }
+        }
+
+        async function deleteOperation(opId) {
+            if (!confirm(`Удалить операцию #${opId}?`)) return;
+            try {
+                const res = await fetch(`/api/operations/${opId}`, { method: "DELETE" });
+                if (res.ok) {
+                    showAlert(`Операция #${opId} удалена`);
+                    loadProducts();
+                } else {
+                    showAlert("Не удалось удалить операцию", true);
+                }
+            } catch (err) {
+                showAlert(err.message, true);
+            }
+        }
+
+        // ==================== ИТОГОВЫЙ ЭКСПЕРИМЕНТ И ГРАФИКИ ====================
+        async function loadExperimentResults() {
+            try {
+                const res = await fetch("/api/experiments");
+                if (!res.ok) return;
+                const data = await res.json();
+
+                // 1. Рендерим CSS гистограммы по каждому набору
+                const chartsDiv = document.getElementById("experiment-charts");
+                const grouped = {};
+                (data.summary || []).forEach(r => {
+                    if (!grouped[r.dataset]) grouped[r.dataset] = [];
+                    grouped[r.dataset].push(r);
+                });
+
+                chartsDiv.innerHTML = Object.entries(grouped).map(([ds, rows]) => {
+                    const maxVal = Math.max(...rows.map(x => x.avg_penalty), 1);
+                    const barsHtml = rows.map(x => {
+                        const pct = Math.max(3, (x.avg_penalty / maxVal) * 100);
+                        let color = "#3498db";
+                        if (x.approach.includes("Исходный")) color = "#e74c3c";
+                        if (x.approach.includes("отжига")) color = "#2ecc71";
+                        return `
+                            <div class="bar-row">
+                                <div class="bar-label-row">
+                                    <span>${x.approach}</span>
+                                    <b>${Number(x.avg_penalty).toLocaleString('ru-RU')} ₽</b>
+                                </div>
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width: ${pct}%; background-color: ${color};"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                    return `
+                        <div class="chart-box">
+                            <div class="chart-title">Набор: ${ds} (Средний штраф, руб.)</div>
+                            ${barsHtml}
+                        </div>
+                    `;
+                }).join("");
+
+                // 2. Сводная таблица
+                document.getElementById("exp-summary-body").innerHTML = (data.summary || []).map(r => `
+                    <tr>
+                        <td><b>${r.dataset}</b></td>
+                        <td>${r.approach}</td>
+                        <td style="color: var(--accent-green); font-weight: 700;">${Number(r.best_penalty).toLocaleString('ru-RU', {minimumFractionDigits: 2})}</td>
+                        <td>${Number(r.avg_penalty).toLocaleString('ru-RU', {minimumFractionDigits: 2})}</td>
+                        <td>${Number(r.worst_penalty).toLocaleString('ru-RU', {minimumFractionDigits: 2})}</td>
+                        <td>${r.overdue_count}</td>
+                        <td>${r.makespan}</td>
+                        <td>${Number(r.time_ms).toFixed(2)}</td>
+                    </tr>
+                `).join("");
+
+                // 3. Таблица подбора параметров
+                document.getElementById("exp-tuning-body").innerHTML = (data.tuning || []).map(t => `
+                    <tr>
+                        <td><b>${t.name}</b></td>
+                        <td>${Number(t.initial_temp).toLocaleString('ru-RU')}</td>
+                        <td>${t.cooling_rate}</td>
+                        <td>${t.iterations}</td>
+                        <td style="color: var(--accent-orange); font-weight: 700;">${Number(t.penalty).toLocaleString('ru-RU', {minimumFractionDigits: 2})}</td>
+                        <td>${t.overdue_count}</td>
+                        <td>${t.time_sec}</td>
+                    </tr>
+                `).join("");
+
+                // 4. Таблица 5 эвристик
+                document.getElementById("exp-heuristics-body").innerHTML = (data.heuristics || []).map(h => `
+                    <tr>
+                        <td>${h.dataset}</td>
+                        <td><b>${h.rule}</b></td>
+                        <td>${Number(h.penalty).toLocaleString('ru-RU', {minimumFractionDigits: 2})}</td>
+                        <td>${h.overdue_count}</td>
+                        <td>${h.max_lateness}</td>
+                        <td>${h.makespan}</td>
+                        <td>${Number(h.time_ms).toFixed(2)}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                console.warn("Experiment results not loaded yet:", err);
+            }
         }
     </script>
 </body>

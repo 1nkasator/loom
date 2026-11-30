@@ -1,11 +1,13 @@
 import csv
 import io
+import json
 import os
+from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import List, Optional, Dict, Any
 
-from fastapi import FastAPI, HTTPException, UploadFile, File, Query, status
-from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
+from fastapi import FastAPI, HTTPException, UploadFile, File, status
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -13,10 +15,22 @@ import database
 import benchmark
 import optimizer
 
+
+@asynccontextmanager
+async def lifespan(app_instance: FastAPI):
+    """При старте сервера автоматически проверяем и наполняем БД из CSV при необходимости."""
+    try:
+        database.init_from_csv("data", force_reload=False)
+    except Exception as exc:
+        print(f"[WARN] Ошибка автоинициализации БД при старте: {exc}")
+    yield
+
+
 app = FastAPI(
     title="LOOM Manufacturing Scheduling API",
     description="REST API и веб-платформа оперативно-календарного планирования производства",
-    version="2.0.0"
+    version="2.0.0",
+    lifespan=lifespan
 )
 
 # Монтируем статические файлы для веб-интерфейса
@@ -38,6 +52,14 @@ class ProductCreate(BaseModel):
     description: Optional[str] = Field(default="", example="Узел передачи крутящего момента")
 
 
+class OperationCreate(BaseModel):
+    step_number: int = Field(..., ge=1, example=1)
+    name: str = Field(..., example="Токарная обработка")
+    duration: int = Field(..., ge=1, le=8, example=2)
+    required_emp_type: str = Field(..., example="токарь")
+    required_mach_type: Optional[str] = Field(default=None, example="токарный станок")
+
+
 class OrderCreate(BaseModel):
     order_number: str = Field(..., example="ЗАК-2026-999")
     product_id: int = Field(..., example=1)
@@ -50,9 +72,108 @@ class OrderCreate(BaseModel):
 
 
 class ScheduleRunRequest(BaseModel):
-    rule: str = Field(default="FIFO", description="Правило или алгоритм: FIFO, EDD, SPT, LPT, WSPT, ANNEALING")
-    time_limit: Optional[float] = Field(default=3.0, ge=0.1, le=60.0, description="Лимит времени для алгоритма отжига (сек)")
-    max_iterations: Optional[int] = Field(default=1500, ge=10, le=50000, description="Лимит итераций для отжига")
+    rule: str = Field(default="FIFO", description="Метод: FIFO, EDD, SPT, LPT, WSPT, LEGACY, ANNEALING")
+    time_limit: Optional[float] = Field(default=3.5, ge=0.1, le=60.0, description="Лимит времени для алгоритма отжига (сек)")
+    initial_temp: Optional[float] = Field(default=50000.0, ge=1.0, le=1000000.0)
+    cooling_rate: Optional[float] = Field(default=0.997, ge=0.8, le=0.9999)
+    max_iterations: Optional[int] = Field(default=4000, ge=10, le=50000, description="Лимит итераций для отжига")
+
+
+# ===================== ВСПОМОГАТЕЛЬНЫЙ РАСЧЕТ СТАТИСТИКИ =====================
+
+def compute_schedule_stats() -> Dict[str, Any]:
+    """Рассчитывает KPI расписания и загрузку каждого ресурса в % по данным из БД."""
+    items = database.get_last_schedule()
+    if not items:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Расписание еще не сформировано"
+        )
+
+    all_resources = database.get_resources(only_active=True)
+    order_end_times: Dict[int, datetime] = {}
+    order_meta: Dict[int, Dict[str, Any]] = {}
+    busy_hours: Dict[int, float] = {r["id"]: 0.0 for r in all_resources}
+
+    min_start: Optional[datetime] = None
+    max_end: Optional[datetime] = None
+
+    for it in items:
+        if not it.get("is_success", True):
+            continue
+        st = it["start_time"]
+        et = it["end_time"]
+        dur_h = (et - st).total_seconds() / 3600.0
+
+        if min_start is None or st < min_start:
+            min_start = st
+        if max_end is None or et > max_end:
+            max_end = et
+
+        oid = it["order_id"]
+        if oid not in order_end_times or et > order_end_times[oid]:
+            order_end_times[oid] = et
+        order_meta[oid] = {
+            "deadline": it["deadline"],
+            "penalty_per_hour": float(it.get("penalty_per_hour") or 0.0),
+            "weight": int(it.get("weight") or 1),
+        }
+
+        emp_id = it.get("employee_id")
+        if emp_id in busy_hours:
+            busy_hours[emp_id] += dur_h
+
+        mach_id = it.get("machine_id")
+        if mach_id and mach_id in busy_hours:
+            busy_hours[mach_id] += dur_h
+
+    total_penalty = 0.0
+    overdue_count = 0
+    max_lateness = 0.0
+
+    for oid, end_t in order_end_times.items():
+        meta = order_meta[oid]
+        if end_t > meta["deadline"]:
+            lateness = (end_t - meta["deadline"]).total_seconds() / 3600.0
+            if lateness > 0:
+                overdue_count += 1
+                total_penalty += lateness * meta["penalty_per_hour"] * meta["weight"]
+                if lateness > max_lateness:
+                    max_lateness = lateness
+
+    if min_start and max_end:
+        horizon_days = max(1, (max_end.date() - min_start.date()).days + 1)
+    else:
+        horizon_days = 1
+
+    avail_hours = horizon_days * 8.0
+
+    resource_utilization = []
+    # Сначала станки, затем сотрудники
+    sorted_res = sorted(all_resources, key=lambda r: (0 if r["category"] == "станок" else 1, r["id"]))
+    for r in sorted_res:
+        b_h = round(busy_hours.get(r["id"], 0.0), 1)
+        pct = round(min(100.0, (b_h / avail_hours) * 100.0), 1) if avail_hours > 0 else 0.0
+        resource_utilization.append({
+            "id": r["id"],
+            "name": r["name"],
+            "category": r["category"],
+            "type": r["type"],
+            "busy_hours": b_h,
+            "available_hours": avail_hours,
+            "utilization_pct": pct
+        })
+
+    return {
+        "total_penalty": round(total_penalty, 2),
+        "overdue_count": overdue_count,
+        "total_orders": len(order_end_times),
+        "max_lateness": round(max_lateness, 2),
+        "makespan": max_end.strftime("%d.%m %H:%M") if max_end else "—",
+        "horizon_days": horizon_days,
+        "available_hours_per_resource": avail_hours,
+        "resource_utilization": resource_utilization
+    }
 
 
 # ===================== ГЛАВНАЯ СТРАНИЦА (WEB UI) =====================
@@ -96,7 +217,13 @@ def delete_resource_endpoint(res_id: int):
     resources = database.get_resources(only_active=False)
     if not any(r["id"] == res_id for r in resources):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Ресурс с ID {res_id} не найден")
-    database.delete_resource(res_id)
+    try:
+        database.delete_resource(res_id)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Нельзя удалить ресурс, пока он задействован в текущем расписании: {exc}"
+        )
     return {"status": "success", "message": f"Ресурс {res_id} успешно удален"}
 
 
@@ -109,7 +236,7 @@ def get_products():
 
 @app.post("/api/products", status_code=status.HTTP_201_CREATED, summary="Добавить новое изделие")
 def create_product(prod: ProductCreate):
-    new_id = database.insert_product(name=prod.name.strip(), description=prod.description.strip())
+    new_id = database.insert_product(name=prod.name.strip(), description=(prod.description or "").strip())
     return {"id": new_id, "name": prod.name, "description": prod.description}
 
 
@@ -119,8 +246,42 @@ def get_product_operations(product_id: int):
     if not any(p["id"] == product_id for p in prods):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Изделие с ID {product_id} не найдено")
 
-    ops = database.get_operations(product_id=product_id)
-    return ops
+    return database.get_operations(product_id=product_id)
+
+
+@app.post("/api/products/{product_id}/operations", status_code=status.HTTP_201_CREATED, summary="Добавить операцию техпроцесса")
+def add_product_operation(product_id: int, op: OperationCreate):
+    prods = database.get_products()
+    if not any(p["id"] == product_id for p in prods):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Изделие с ID {product_id} не найдено")
+
+    mach = op.required_mach_type.strip() if op.required_mach_type else None
+    new_id = database.insert_operation(
+        product_id=product_id,
+        step_number=op.step_number,
+        name=op.name.strip(),
+        duration=op.duration,
+        required_emp_type=op.required_emp_type.strip(),
+        required_mach_type=mach
+    )
+    return {
+        "id": new_id,
+        "product_id": product_id,
+        "step_number": op.step_number,
+        "name": op.name,
+        "duration": op.duration,
+        "required_emp_type": op.required_emp_type,
+        "required_mach_type": mach
+    }
+
+
+@app.delete("/api/operations/{op_id}", summary="Удалить операцию техпроцесса")
+def delete_operation_endpoint(op_id: int):
+    ops = database.get_operations()
+    if not any(o["id"] == op_id for o in ops):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Операция {op_id} не найдена")
+    database.delete_operation(op_id)
+    return {"status": "success", "message": f"Операция {op_id} удалена"}
 
 
 # ===================== ЭНДПОИНТЫ API: ЗАКАЗЫ =====================
@@ -244,16 +405,16 @@ async def import_orders_csv(file: UploadFile = File(...)):
     }
 
 
-# ===================== ЭНДПОИНТЫ API: РАСПИСАНИЕ И ОПТИМИЗАЦИЯ =====================
+# ===================== ЭНДПОИНТЫ API: РАСПИСАНИЕ, СТАТИСТИКА И ОПТИМИЗАЦИЯ =====================
 
 @app.post("/api/schedule/run", summary="Запуск построения и оптимизации расписания")
 def run_schedule_endpoint(req: ScheduleRunRequest):
     rule = req.rule.strip().upper()
-    valid_methods = ["FIFO", "EDD", "SPT", "LPT", "WSPT", "ANNEALING", "SA", "SIMULATED_ANNEALING", "ОТЖИГ"]
+    valid_methods = ["FIFO", "EDD", "SPT", "LPT", "WSPT", "LEGACY", "ANNEALING", "SA", "SIMULATED_ANNEALING", "ОТЖИГ"]
     if rule not in valid_methods:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Недопустимый метод планирования. Доступны: FIFO, EDD, SPT, LPT, WSPT, ANNEALING"
+            detail="Недопустимый метод планирования. Доступны: FIFO, EDD, SPT, LPT, WSPT, LEGACY, ANNEALING"
         )
 
     resources, orders = benchmark.load_objects_from_db()
@@ -263,34 +424,30 @@ def run_schedule_endpoint(req: ScheduleRunRequest):
             detail="Недостаточно данных в базе: отсутствуют активные ресурсы или заказы"
         )
 
-    # 1. Если выбрана оптимизация Имитацией Отжига (Simulated Annealing)
+    # 1. Имитация отжига (Simulated Annealing)
     if rule in ["ANNEALING", "SA", "SIMULATED_ANNEALING", "ОТЖИГ"]:
-        best_records, best_pen, iters, t_calc = optimizer.plan(
+        opt_res = optimizer.plan_detailed(
             order_list=orders,
             resource_list=resources,
-            initial_rule="WSPT",
-            time_limit=req.time_limit or 3.0,
-            max_iterations=req.max_iterations or 1500
+            initial_rule="EDD",
+            initial_temp=req.initial_temp or 50000.0,
+            cooling_rate=req.cooling_rate or 0.997,
+            time_limit=req.time_limit or 3.5,
+            max_iterations=req.max_iterations or 4000
         )
-        database.save_schedule(best_records)
+        database.save_schedule(opt_res["records"])
         database.export_schedule_to_csv("schedule.csv")
-
-        # Пересчет метрик для лучшего расписания
-        best_orders = [o for o in orders]
-        _, end_times = benchmark.run_schedule(resources, best_orders)
-        metrics = benchmark.evaluate_schedule(best_orders, end_times)
-        metrics["penalty"] = round(best_pen, 2)
 
         return {
             "status": "success",
             "method": "Имитация отжига (Simulated Annealing)",
-            "operations_count": len(best_records),
-            "iterations": iters,
-            "calculation_time_sec": round(t_calc, 3),
-            "metrics": metrics
+            "operations_count": len(opt_res["records"]),
+            "iterations": opt_res["iterations"],
+            "calculation_time_sec": round(opt_res["elapsed_time"], 3),
+            "metrics": opt_res["metrics"]
         }
 
-    # 2. Иначе используем конструктивную эвристику (правило приоритета)
+    # 2. Конструктивная эвристика / Исходный жадный алгоритм
     t0 = datetime.now()
     sorted_orders = benchmark.sort_orders(orders, rule)
     records, end_times = benchmark.run_schedule(resources, sorted_orders)
@@ -300,9 +457,10 @@ def run_schedule_endpoint(req: ScheduleRunRequest):
     database.save_schedule(records)
     database.export_schedule_to_csv("schedule.csv")
 
+    method_label = "Исходный жадный алгоритм (1-й семестр)" if rule == "LEGACY" else f"Правило приоритета ({rule})"
     return {
         "status": "success",
-        "method": f"Правило приоритета ({rule})",
+        "method": method_label,
         "operations_count": len(records),
         "calculation_time_sec": round(t_elapsed, 4),
         "metrics": metrics
@@ -320,61 +478,81 @@ def get_current_schedule():
     return items
 
 
+@app.get("/api/schedule/stats", summary="Получить статистику по расписанию и загрузку ресурсов в %")
+def get_schedule_stats():
+    return compute_schedule_stats()
+
+
 @app.get("/api/schedule/timeline", summary="Форматированные данные для диаграммы vis.js Timeline")
 def get_timeline_data():
     items = database.get_last_schedule()
     if not items:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Расписание отсутствует")
 
-    # Формируем группы (по оборудованию и сотрудникам)
+    all_resources = database.get_resources(only_active=True)
+
+    # Строки шкалы: ВСЕ активные ресурсы (сначала станки, затем сотрудники)
     groups = []
-    group_ids = set()
+    sorted_res = sorted(all_resources, key=lambda r: (0 if r["category"] == "станок" else 1, r["id"]))
+    for r in sorted_res:
+        prefix = "mach" if r["category"] == "станок" else "emp"
+        icon = "🛠️" if r["category"] == "станок" else "👤"
+        groups.append({
+            "id": f"{prefix}_{r['id']}",
+            "content": f"{icon} {r['name']}",
+            "type": r["category"]
+        })
 
-    # Сначала оборудование, затем сотрудники
+    # Вычисляем время завершения каждого заказа целиком (для окраски просроченных заказов)
+    order_max_end: Dict[int, datetime] = {}
     for it in items:
-        mach = it.get("machine_name")
-        if mach and mach != "Вручную":
-            g_id = f"mach_{mach}"
-            if g_id not in group_ids:
-                group_ids.add(g_id)
-                groups.append({"id": g_id, "content": f"🛠️ {mach}", "type": "станок"})
+        oid = it["order_id"]
+        et = it["end_time"]
+        if oid not in order_max_end or et > order_max_end[oid]:
+            order_max_end[oid] = et
 
-    for it in items:
-        emp = it["employee_name"]
-        g_id = f"emp_{emp}"
-        if g_id not in group_ids:
-            group_ids.add(g_id)
-            groups.append({"id": g_id, "content": f"👤 {emp}", "type": "сотрудник"})
-
-    # Формируем блоки операций
     timeline_items = []
     for it in items:
-        is_overdue = it["end_time"] > it["deadline"]
-        cls = "item-overdue" if is_overdue else "item-ontime"
-        content_text = f"<b>{it['order_number']}</b> #{it['step_number']}: {it['operation_name']}"
+        if not it.get("is_success", True):
+            continue
+
+        oid = it["order_id"]
+        is_order_overdue = order_max_end[oid] > it["deadline"]
+        cls = "item-overdue" if is_order_overdue else "item-ontime"
+        content_text = f"{it['order_number']} · {it['operation_name']}"
+
         tooltip = (
-            f"Заказ: {it['order_number']}<br>"
-            f"Операция: {it['operation_name']}<br>"
-            f"Сотрудник: {it['employee_name']}<br>"
-            f"Станок: {it['machine_name']}<br>"
-            f"Начало: {it['start_time'].strftime('%d.%m %H:%M')}<br>"
-            f"Конец: {it['end_time'].strftime('%d.%m %H:%M')}<br>"
-            f"Статус: {'⚠️ Просрочен' if is_overdue else '✅ В срок'}"
+            f"Заказ: {it['order_number']}\n"
+            f"Операция: Шаг {it['step_number']} — {it['operation_name']}\n"
+            f"Сотрудник: {it['employee_name']}\n"
+            f"Станок: {it['machine_name']}\n"
+            f"Начало: {it['start_time'].strftime('%d.%m.%Y %H:%M')}\n"
+            f"Окончание: {it['end_time'].strftime('%d.%m.%Y %H:%M')}\n"
+            f"Статус заказа: {'Просрочен (дедлайн ' + it['deadline'].strftime('%d.%m %H:%M') + ')' if is_order_overdue else 'В срок'}"
         )
 
-        # Размещаем на дорожке станка, если есть, иначе на дорожке сотрудника
-        mach = it.get("machine_name")
-        target_group = f"mach_{mach}" if mach and mach != "Вручную" else f"emp_{it['employee_name']}"
-
+        # 1. Добавляем операцию на дорожку сотрудника
         timeline_items.append({
-            "id": it["id"],
-            "group": target_group,
+            "id": f"emp_op_{it['id']}",
+            "group": f"emp_{it['employee_id']}",
             "content": content_text,
             "start": it["start_time"].isoformat(),
             "end": it["end_time"].isoformat(),
             "className": cls,
             "title": tooltip
         })
+
+        # 2. Если операция использует станок — добавляем её и на дорожку станка
+        if it.get("machine_id"):
+            timeline_items.append({
+                "id": f"mach_op_{it['id']}",
+                "group": f"mach_{it['machine_id']}",
+                "content": content_text,
+                "start": it["start_time"].isoformat(),
+                "end": it["end_time"].isoformat(),
+                "className": cls,
+                "title": tooltip
+            })
 
     return {"groups": groups, "items": timeline_items}
 
@@ -397,3 +575,35 @@ def export_schedule_file():
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=schedule.csv"}
     )
+
+
+# ===================== ЭНДПОИНТЫ API: НАБОРЫ ДАННЫХ И ЭКСПЕРИМЕНТЫ =====================
+
+@app.post("/api/datasets/load/{dataset_name}", summary="Перезагрузить БД одним из наборов данных")
+def load_dataset_preset(dataset_name: str):
+    mapping = {
+        "base": "data",
+        "small": os.path.join("data", "small"),
+        "medium": os.path.join("data", "medium"),
+        "large": os.path.join("data", "large"),
+    }
+    if dataset_name not in mapping:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Доступные наборы: base, small, medium, large"
+        )
+    data_dir = mapping[dataset_name]
+    if not os.path.exists(data_dir):
+        benchmark.generate_datasets()
+    database.init_from_csv(data_dir=data_dir, force_reload=True)
+    orders = database.get_orders()
+    return {"status": "success", "dataset": dataset_name, "orders_count": len(orders)}
+
+
+@app.get("/api/experiments", summary="Получить результаты итогового эксперимента")
+def get_experiment_results():
+    exp_path = os.path.join("static", "experiment_results.json")
+    if not os.path.exists(exp_path):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Результаты экспериментов не найдены")
+    with open(exp_path, "r", encoding="utf-8") as f:
+        return json.load(f)

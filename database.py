@@ -407,8 +407,14 @@ def get_last_schedule() -> List[Dict[str, Any]]:
             query = """
                 SELECT 
                     s.id,
+                    s.order_id,
+                    s.operation_id,
+                    s.employee_id,
+                    s.machine_id,
                     o.order_number,
                     o.deadline,
+                    o.penalty_per_hour,
+                    o.weight,
                     op.step_number,
                     op.name AS operation_name,
                     emp.name AS employee_name,

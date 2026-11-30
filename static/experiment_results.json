@@ -1,0 +1,398 @@
+{
+  "tuning": [
+    {
+      "name": "Быстрый (T0=100, r=0.90)",
+      "initial_temp": 100.0,
+      "cooling_rate": 0.9,
+      "penalty": 189600.0,
+      "overdue_count": 9,
+      "iterations": 116,
+      "time_sec": 0.503
+    },
+    {
+      "name": "Базовый (T0=1 000, r=0.990)",
+      "initial_temp": 1000.0,
+      "cooling_rate": 0.99,
+      "penalty": 168200.0,
+      "overdue_count": 8,
+      "iterations": 359,
+      "time_sec": 1.502
+    },
+    {
+      "name": "Средний (T0=10 000, r=0.995)",
+      "initial_temp": 10000.0,
+      "cooling_rate": 0.995,
+      "penalty": 168200.0,
+      "overdue_count": 8,
+      "iterations": 623,
+      "time_sec": 2.5
+    },
+    {
+      "name": "Оптимальный (T0=50 000, r=0.997)",
+      "initial_temp": 50000.0,
+      "cooling_rate": 0.997,
+      "penalty": 161000.0,
+      "overdue_count": 8,
+      "iterations": 862,
+      "time_sec": 3.503
+    }
+  ],
+  "heuristics": [
+    {
+      "dataset": "Малый (10)",
+      "rule": "FIFO",
+      "penalty": 55000.0,
+      "overdue_count": 2,
+      "max_lateness": 26.0,
+      "makespan": "05.10 14:00",
+      "time_ms": 0.84
+    },
+    {
+      "dataset": "Малый (10)",
+      "rule": "EDD",
+      "penalty": 7700.0,
+      "overdue_count": 3,
+      "max_lateness": 2.0,
+      "makespan": "05.10 14:00",
+      "time_ms": 0.63
+    },
+    {
+      "dataset": "Малый (10)",
+      "rule": "SPT",
+      "penalty": 7700.0,
+      "overdue_count": 3,
+      "max_lateness": 2.0,
+      "makespan": "05.10 14:00",
+      "time_ms": 0.62
+    },
+    {
+      "dataset": "Малый (10)",
+      "rule": "LPT",
+      "penalty": 7700.0,
+      "overdue_count": 3,
+      "max_lateness": 2.0,
+      "makespan": "05.10 14:00",
+      "time_ms": 0.61
+    },
+    {
+      "dataset": "Малый (10)",
+      "rule": "WSPT",
+      "penalty": 7700.0,
+      "overdue_count": 3,
+      "max_lateness": 2.0,
+      "makespan": "05.10 14:00",
+      "time_ms": 0.63
+    },
+    {
+      "dataset": "Средний (30)",
+      "rule": "FIFO",
+      "penalty": 124000.0,
+      "overdue_count": 3,
+      "max_lateness": 50.0,
+      "makespan": "10.10 14:00",
+      "time_ms": 2.6
+    },
+    {
+      "dataset": "Средний (30)",
+      "rule": "EDD",
+      "penalty": 89200.0,
+      "overdue_count": 4,
+      "max_lateness": 26.0,
+      "makespan": "10.10 14:00",
+      "time_ms": 2.42
+    },
+    {
+      "dataset": "Средний (30)",
+      "rule": "SPT",
+      "penalty": 76800.0,
+      "overdue_count": 4,
+      "max_lateness": 26.0,
+      "makespan": "10.10 14:00",
+      "time_ms": 2.25
+    },
+    {
+      "dataset": "Средний (30)",
+      "rule": "LPT",
+      "penalty": 76800.0,
+      "overdue_count": 4,
+      "max_lateness": 26.0,
+      "makespan": "10.10 14:00",
+      "time_ms": 2.35
+    },
+    {
+      "dataset": "Средний (30)",
+      "rule": "WSPT",
+      "penalty": 308000.0,
+      "overdue_count": 9,
+      "max_lateness": 91.0,
+      "makespan": "10.10 14:00",
+      "time_ms": 2.4
+    },
+    {
+      "dataset": "Большой (50)",
+      "rule": "FIFO",
+      "penalty": 165100.0,
+      "overdue_count": 10,
+      "max_lateness": 50.0,
+      "makespan": "16.10 14:00",
+      "time_ms": 5.27
+    },
+    {
+      "dataset": "Большой (50)",
+      "rule": "EDD",
+      "penalty": 248100.0,
+      "overdue_count": 10,
+      "max_lateness": 50.0,
+      "makespan": "16.10 14:00",
+      "time_ms": 4.45
+    },
+    {
+      "dataset": "Большой (50)",
+      "rule": "SPT",
+      "penalty": 262500.0,
+      "overdue_count": 10,
+      "max_lateness": 50.0,
+      "makespan": "16.10 14:00",
+      "time_ms": 4.06
+    },
+    {
+      "dataset": "Большой (50)",
+      "rule": "LPT",
+      "penalty": 262500.0,
+      "overdue_count": 10,
+      "max_lateness": 50.0,
+      "makespan": "16.10 14:00",
+      "time_ms": 4.1
+    },
+    {
+      "dataset": "Большой (50)",
+      "rule": "WSPT",
+      "penalty": 412100.0,
+      "overdue_count": 11,
+      "max_lateness": 122.0,
+      "makespan": "16.10 14:00",
+      "time_ms": 4.64
+    }
+  ],
+  "summary": [
+    {
+      "dataset": "Малый (10)",
+      "approach": "Исходный жадный (1 сем.)",
+      "best_penalty": 7700.0,
+      "worst_penalty": 7700.0,
+      "avg_penalty": 7700.0,
+      "overdue_count": 3,
+      "makespan": "05.10 14:00",
+      "time_ms": 0.97
+    },
+    {
+      "dataset": "Малый (10)",
+      "approach": "Лучшее правило (EDD)",
+      "best_penalty": 7700.0,
+      "worst_penalty": 7700.0,
+      "avg_penalty": 7700.0,
+      "overdue_count": 3,
+      "makespan": "05.10 14:00",
+      "time_ms": 0.63
+    },
+    {
+      "dataset": "Малый (10)",
+      "approach": "Имитация отжига (SA, x5 seed)",
+      "best_penalty": 7700.0,
+      "worst_penalty": 7700.0,
+      "avg_penalty": 7700.0,
+      "overdue_count": 3,
+      "avg_overdue": 3,
+      "makespan": "05.10 14:00",
+      "time_ms": 2652.76,
+      "runs": [
+        {
+          "seed": 42,
+          "penalty": 7700.0,
+          "overdue_count": 3,
+          "makespan": "05.10 14:00",
+          "iterations": 4000,
+          "time_ms": 2589.8120403289795
+        },
+        {
+          "seed": 100,
+          "penalty": 7700.0,
+          "overdue_count": 3,
+          "makespan": "05.10 14:00",
+          "iterations": 4000,
+          "time_ms": 2706.315755844116
+        },
+        {
+          "seed": 2026,
+          "penalty": 7700.0,
+          "overdue_count": 3,
+          "makespan": "05.10 14:00",
+          "iterations": 4000,
+          "time_ms": 2693.756580352783
+        },
+        {
+          "seed": 777,
+          "penalty": 7700.0,
+          "overdue_count": 3,
+          "makespan": "05.10 14:00",
+          "iterations": 4000,
+          "time_ms": 2681.335210800171
+        },
+        {
+          "seed": 1337,
+          "penalty": 7700.0,
+          "overdue_count": 3,
+          "makespan": "05.10 14:00",
+          "iterations": 4000,
+          "time_ms": 2592.587471008301
+        }
+      ]
+    },
+    {
+      "dataset": "Средний (30)",
+      "approach": "Исходный жадный (1 сем.)",
+      "best_penalty": 175950.0,
+      "worst_penalty": 175950.0,
+      "avg_penalty": 175950.0,
+      "overdue_count": 7,
+      "makespan": "10.10 14:00",
+      "time_ms": 2.34
+    },
+    {
+      "dataset": "Средний (30)",
+      "approach": "Лучшее правило (SPT)",
+      "best_penalty": 76800.0,
+      "worst_penalty": 76800.0,
+      "avg_penalty": 76800.0,
+      "overdue_count": 4,
+      "makespan": "10.10 14:00",
+      "time_ms": 2.25
+    },
+    {
+      "dataset": "Средний (30)",
+      "approach": "Имитация отжига (SA, x5 seed)",
+      "best_penalty": 36400.0,
+      "worst_penalty": 36400.0,
+      "avg_penalty": 36400.0,
+      "overdue_count": 4,
+      "avg_overdue": 4,
+      "makespan": "10.10 14:00",
+      "time_ms": 3501.03,
+      "runs": [
+        {
+          "seed": 42,
+          "penalty": 36400.0,
+          "overdue_count": 4,
+          "makespan": "10.10 14:00",
+          "iterations": 1473,
+          "time_ms": 3501.059055328369
+        },
+        {
+          "seed": 100,
+          "penalty": 36400.0,
+          "overdue_count": 4,
+          "makespan": "10.10 14:00",
+          "iterations": 1476,
+          "time_ms": 3501.8951892852783
+        },
+        {
+          "seed": 2026,
+          "penalty": 36400.0,
+          "overdue_count": 4,
+          "makespan": "10.10 14:00",
+          "iterations": 1383,
+          "time_ms": 3501.051664352417
+        },
+        {
+          "seed": 777,
+          "penalty": 36400.0,
+          "overdue_count": 4,
+          "makespan": "10.10 14:00",
+          "iterations": 1399,
+          "time_ms": 3500.0274181365967
+        },
+        {
+          "seed": 1337,
+          "penalty": 36400.0,
+          "overdue_count": 4,
+          "makespan": "10.10 14:00",
+          "iterations": 1451,
+          "time_ms": 3501.1165142059326
+        }
+      ]
+    },
+    {
+      "dataset": "Большой (50)",
+      "approach": "Исходный жадный (1 сем.)",
+      "best_penalty": 343000.0,
+      "worst_penalty": 343000.0,
+      "avg_penalty": 343000.0,
+      "overdue_count": 10,
+      "makespan": "16.10 14:00",
+      "time_ms": 4.34
+    },
+    {
+      "dataset": "Большой (50)",
+      "approach": "Лучшее правило (FIFO)",
+      "best_penalty": 165100.0,
+      "worst_penalty": 165100.0,
+      "avg_penalty": 165100.0,
+      "overdue_count": 10,
+      "makespan": "16.10 14:00",
+      "time_ms": 5.27
+    },
+    {
+      "dataset": "Большой (50)",
+      "approach": "Имитация отжига (SA, x5 seed)",
+      "best_penalty": 154200.0,
+      "worst_penalty": 165100.0,
+      "avg_penalty": 161020.0,
+      "overdue_count": 10,
+      "avg_overdue": 9.4,
+      "makespan": "16.10 14:00",
+      "time_ms": 3502.26,
+      "runs": [
+        {
+          "seed": 42,
+          "penalty": 163600.0,
+          "overdue_count": 9,
+          "makespan": "16.10 14:00",
+          "iterations": 837,
+          "time_ms": 3501.9829273223877
+        },
+        {
+          "seed": 100,
+          "penalty": 159600.0,
+          "overdue_count": 9,
+          "makespan": "16.10 14:00",
+          "iterations": 842,
+          "time_ms": 3502.186059951782
+        },
+        {
+          "seed": 2026,
+          "penalty": 165100.0,
+          "overdue_count": 10,
+          "makespan": "16.10 14:00",
+          "iterations": 822,
+          "time_ms": 3503.309488296509
+        },
+        {
+          "seed": 777,
+          "penalty": 162600.0,
+          "overdue_count": 9,
+          "makespan": "16.10 14:00",
+          "iterations": 813,
+          "time_ms": 3500.9727478027344
+        },
+        {
+          "seed": 1337,
+          "penalty": 154200.0,
+          "overdue_count": 10,
+          "makespan": "16.10 14:00",
+          "iterations": 829,
+          "time_ms": 3502.84481048584
+        }
+      ]
+    }
+  ]
+}

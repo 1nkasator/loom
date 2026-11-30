@@ -118,6 +118,9 @@ def sort_orders(orders: List[OrderObj], rule: str) -> List[OrderObj]:
     elif rule == "WSPT":
         # Weighted Shortest Processing Time: по убыванию (вес / длительность)
         return sorted(orders, key=lambda o: -(o.weight / max(1, o.total_duration())))
+    elif rule == "LEGACY":
+        # Исходный жадный алгоритм 1-го семестра: убывание приоритета, затем дедлайн (EDD)
+        return sorted(orders, key=lambda o: (-o.priority, o.deadline))
     else:
         raise ValueError(f"Неизвестное правило приоритета: {rule}")
 
@@ -267,12 +270,12 @@ def generate_datasets():
     """
     Генерирует 3 набора данных:
     - Малый: 10 заказов
-    - Средний: 25 заказов
+    - Средний: 30 заказов (контрольный набор для проверки шкалы)
     - Большой: 50 заказов
     С плотным потоком и реалистичными дедлайнами, чтобы создать реальную конкуренцию за ресурсы.
     """
     random.seed(42)
-    sizes = {"small": 10, "medium": 25, "large": 50}
+    sizes = {"small": 10, "medium": 30, "large": 50}
     base_start = datetime(2026, 10, 1, 8, 0)
 
     for set_name, count in sizes.items():
@@ -313,7 +316,7 @@ def generate_datasets():
                     deadline_dt.strftime("%Y-%m-%d %H:%M"),
                     f"{penalty:.2f}", weight, "Новый"
                 ])
-    print("[INFO] Наборы данных (small: 10, medium: 25, large: 50) сгенерированы в data/.")
+    print("[INFO] Наборы данных (small: 10, medium: 30, large: 50) сгенерированы в data/.")
 
 
 # ==================== ЗАГРУЗКА ИЗ БД ====================
@@ -353,7 +356,7 @@ def load_objects_from_db():
 def run_benchmark():
     generate_datasets()
     rules = ["FIFO", "EDD", "SPT", "LPT", "WSPT"]
-    datasets = [("Малый (10)", "small"), ("Средний (25)", "medium"), ("Большой (50)", "large")]
+    datasets = [("Малый (10)", "small"), ("Средний (30)", "medium"), ("Большой (50)", "large")]
     results_table = []
 
     print("\n" + "=" * 115)
