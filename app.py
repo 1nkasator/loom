@@ -41,32 +41,32 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 # ===================== Pydantic-схемы валидации =====================
 
 class ResourceCreate(BaseModel):
-    name: str = Field(..., example="Токарно-винторезный станок 16К20")
-    type: str = Field(..., example="токарный станок")
-    category: str = Field(..., example="станок", description="'сотрудник' или 'станок'")
+    name: str = Field(..., examples=["Токарно-винторезный станок 16К20"])
+    type: str = Field(..., examples=["токарный станок"])
+    category: str = Field(..., examples=["станок"], description="'сотрудник' или 'станок'")
     priority: int = Field(default=1, ge=1, le=100)
 
 
 class ProductCreate(BaseModel):
-    name: str = Field(..., example="Муфта зубчатая")
-    description: Optional[str] = Field(default="", example="Узел передачи крутящего момента")
+    name: str = Field(..., examples=["Муфта зубчатая"])
+    description: Optional[str] = Field(default="", examples=["Узел передачи крутящего момента"])
 
 
 class OperationCreate(BaseModel):
-    step_number: int = Field(..., ge=1, example=1)
-    name: str = Field(..., example="Токарная обработка")
-    duration: int = Field(..., ge=1, le=8, example=2)
-    required_emp_type: str = Field(..., example="токарь")
-    required_mach_type: Optional[str] = Field(default=None, example="токарный станок")
+    step_number: int = Field(..., ge=1, examples=[1])
+    name: str = Field(..., examples=["Токарная обработка"])
+    duration: int = Field(..., ge=1, le=8, examples=[2])
+    required_emp_type: str = Field(..., examples=["токарь"])
+    required_mach_type: Optional[str] = Field(default=None, examples=["токарный станок"])
 
 
 class OrderCreate(BaseModel):
-    order_number: str = Field(..., example="ЗАК-2026-999")
-    product_id: int = Field(..., example=1)
+    order_number: str = Field(..., examples=["ЗАК-2026-999"])
+    product_id: int = Field(..., examples=[1])
     priority: int = Field(default=1, ge=1, le=100)
     quantity: int = Field(default=1, ge=1)
-    start_time: datetime = Field(..., example="2026-10-01T08:00:00")
-    deadline: datetime = Field(..., example="2026-10-02T16:00:00")
+    start_time: datetime = Field(..., examples=["2026-10-01T08:00:00"])
+    deadline: datetime = Field(..., examples=["2026-10-02T16:00:00"])
     penalty_per_hour: float = Field(default=0.0, ge=0.0)
     weight: int = Field(default=1, ge=1, le=5)
 
@@ -183,8 +183,11 @@ def index():
     html_path = os.path.join("static", "index.html")
     if os.path.exists(html_path):
         with open(html_path, "r", encoding="utf-8") as f:
-            return f.read()
-    return "<h1>Веб-интерфейс Loom загружается...</h1>"
+            return HTMLResponse(
+                content=f.read(),
+                headers={"Cache-Control": "no-store, no-cache, must-revalidate"}
+            )
+    return HTMLResponse(content="<h1>Веб-интерфейс Loom загружается...</h1>")
 
 
 # ===================== ЭНДПОИНТЫ API: РЕСУРСЫ =====================
@@ -607,3 +610,8 @@ def get_experiment_results():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Результаты экспериментов не найдены")
     with open(exp_path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=True)
