@@ -507,6 +507,42 @@ def init_from_csv(data_dir: str = "data", force_reload: bool = False):
     print("[INFO] База данных успешно инициализирована данными из CSV.")
 
 
+def load_orders_preset(data_dir: str):
+    """
+    Загружает набор тестовых заказов (ЗАК-2026-*) из data_dir,
+    НЕ удаляя добавленные пользователем ресурсы, изделия, техпроцессы и пользовательские заказы.
+    """
+    init_db()
+
+    # Убеждаемся, что базовые справочники (1..3) на месте, не затирая пользовательские
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM products;")
+            if cur.fetchone()[0] == 0:
+                init_from_csv("data", force_reload=False)
+                return
+
+            cur.execute("TRUNCATE TABLE schedule RESTART IDENTITY;")
+            cur.execute("DELETE FROM orders WHERE order_number LIKE 'ЗАК-2026-%';")
+        conn.commit()
+
+    ord_file = os.path.join(data_dir, "orders.csv")
+    orders = read_orders_csv(ord_file)
+    for o in orders:
+        insert_order(
+            order_number=o["order_number"], product_id=o["product_id"],
+            priority=o["priority"], quantity=o["quantity"],
+            start_time=o["start_time"], deadline=o["deadline"],
+            penalty_per_hour=o["penalty_per_hour"], weight=o["weight"],
+            status=o["status"], order_id=None
+        )
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT setval('orders_id_seq', COALESCE((SELECT MAX(id) FROM orders), 1));")
+        conn.commit()
+
+
 # =====================================================================
 # 5. КОНСОЛЬНЫЙ ВЫВОД И ЭКСПОРТ В CSV
 # =====================================================================

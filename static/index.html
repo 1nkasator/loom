@@ -634,6 +634,7 @@
                         <button class="btn btn-outline btn-sm" onclick="loadDatasetPreset('small')">Малый (10)</button>
                         <button class="btn btn-blue btn-sm" onclick="loadDatasetPreset('medium')">Средний (30 заказов)</button>
                         <button class="btn btn-outline btn-sm" onclick="loadDatasetPreset('large')">Большой (50)</button>
+                        <button class="btn btn-danger btn-sm" onclick="resetDatabaseAll()" title="Удалить всё добавленное вручную и вернуть исходные справочники">🧹 Сброс БД</button>
                         <button class="btn btn-outline btn-sm" onclick="exportScheduleCSV()">📥 Скачать schedule.csv</button>
                     </div>
                 </div>
@@ -839,14 +840,15 @@
                         </div>
                         <div class="form-group">
                             <label>Категория</label>
-                            <select id="res-category" required>
+                            <select id="res-category" onchange="updateResTypeOptions()" required>
                                 <option value="сотрудник">Сотрудник</option>
                                 <option value="станок">Станок</option>
                             </select>
                         </div>
                         <div class="form-group">
                             <label>Специализация / Тип</label>
-                            <input type="text" id="res-type" required placeholder="токарь, фрезерный станок, ЧПУ и т.д.">
+                            <select id="res-type-select" onchange="toggleCustomResType()" required></select>
+                            <input type="text" id="res-type-custom" placeholder="Введите новый тип..." style="display: none; margin-top: 6px;">
                         </div>
                         <div class="form-group">
                             <label>Приоритет назначения (1 - 100)</label>
@@ -924,11 +926,11 @@
                         </div>
                         <div class="form-group">
                             <label>Требуемый сотрудник</label>
-                            <input type="text" id="op-emp-type" required placeholder="токарь, фрезеровщик, контролёр ОТК">
+                            <select id="op-emp-type" required></select>
                         </div>
                         <div class="form-group">
-                            <label>Требуемый станок (пусто = вручную)</label>
-                            <input type="text" id="op-mach-type" placeholder="токарный станок (или пусто)">
+                            <label>Требуемый станок</label>
+                            <select id="op-mach-type"></select>
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary">➕ Добавить шаг техпроцесса</button>
@@ -1230,21 +1232,27 @@
             });
 
             filtered.forEach(it => {
+                const isOk = it.is_success !== false;
                 const st = new Date(it.start_time);
                 const et = new Date(it.end_time);
                 const dl = new Date(it.deadline).getTime();
                 const isOrderOverdue = orderMaxEnd[it.order_number] > dl;
+
+                let statusBadge = `<span class="badge ${isOrderOverdue ? 'badge-danger' : 'badge-success'}">${isOrderOverdue ? '⚠️ Просрочен' : '✅ В срок'}</span>`;
+                if (!isOk) {
+                    statusBadge = `<span class="badge badge-danger">❌ ${it.fail_reason || 'Не назначено'}</span>`;
+                }
 
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
                     <td><b>${it.order_number}</b></td>
                     <td>${it.step_number}</td>
                     <td>${it.operation_name}</td>
-                    <td>${it.employee_name}</td>
-                    <td>${it.machine_name}</td>
-                    <td>${st.toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</td>
-                    <td>${et.toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</td>
-                    <td><span class="badge ${isOrderOverdue ? 'badge-danger' : 'badge-success'}">${isOrderOverdue ? '⚠️ Просрочен' : '✅ В срок'}</span></td>
+                    <td>${isOk ? it.employee_name : '—'}</td>
+                    <td>${isOk ? it.machine_name : '—'}</td>
+                    <td>${isOk ? st.toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '—'}</td>
+                    <td>${isOk ? et.toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '—'}</td>
+                    <td>${statusBadge}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -1259,9 +1267,24 @@
                     showAlert(data.detail || "Ошибка загрузки набора", true);
                     return;
                 }
-                showAlert(`Загружен набор «${name}»: заказов ${data.orders_count}. Запустите построение расписания!`);
+                showAlert(`Загружен набор «${name}» (всего заказов: ${data.orders_count}). Ваши ресурсы, техпроцессы и заказы сохранены!`);
                 await Promise.all([loadOrders(), loadResources(), loadProducts()]);
-                // Сразу пересчитаем расписание выбранным методом для удобства
+                await runScheduling();
+            } catch (err) {
+                showAlert(`Ошибка сети: ${err.message}`, true);
+            }
+        }
+
+        async function resetDatabaseAll() {
+            if (!confirm("Сбросить базу к исходным справочникам? Все вручную добавленные ресурсы, изделия и заказы будут удалены.")) return;
+            try {
+                const res = await fetch("/api/datasets/load/base?reset_all=true", { method: "POST" });
+                if (!res.ok) {
+                    showAlert("Ошибка при сбросе базы", true);
+                    return;
+                }
+                showAlert("База сброшена к исходным справочникам.");
+                await Promise.all([loadOrders(), loadResources(), loadProducts()]);
                 await runScheduling();
             } catch (err) {
                 showAlert(`Ошибка сети: ${err.message}`, true);
@@ -1421,11 +1444,62 @@
             }
         }
 
-        // ==================== РЕСУРСЫ ====================
+        // ==================== РЕСУРСЫ И ВЫПАДАЮЩИЕ СПИСКИ ====================
+        let cachedResources = [];
+        const DEFAULT_EMP_TYPES = ["фрезеровщик", "токарь", "сверловщик", "сварщик", "оператор ЧПУ", "слесарь", "контролёр ОТК", "маляр", "шлифовщик"];
+        const DEFAULT_MACH_TYPES = ["токарный станок", "фрезерный станок", "сверлильный станок", "ЧПУ", "сварочный аппарат", "шлифовальный станок", "покрасочная камера"];
+
+        function populateOperationTypeDropdowns(resourcesList) {
+            const empSel = document.getElementById("op-emp-type");
+            const machSel = document.getElementById("op-mach-type");
+            if (!empSel || !machSel) return;
+
+            const prevEmp = empSel.value;
+            const prevMach = machSel.value;
+
+            const empTypes = [...new Set(
+                resourcesList.filter(r => r.category === "сотрудник").map(r => r.type.trim())
+            )].sort();
+            const machTypes = [...new Set(
+                resourcesList.filter(r => r.category === "станок").map(r => r.type.trim())
+            )].sort();
+
+            empSel.innerHTML = empTypes.map(t => `<option value="${t}">${t}</option>`).join("");
+            if (prevEmp && empTypes.includes(prevEmp)) empSel.value = prevEmp;
+
+            machSel.innerHTML = `<option value="">— Вручную (без станка) —</option>` +
+                machTypes.map(t => `<option value="${t}">${t}</option>`).join("");
+            if (prevMach && machTypes.includes(prevMach)) machSel.value = prevMach;
+        }
+
+        function updateResTypeOptions() {
+            const cat = document.getElementById("res-category").value;
+            const sel = document.getElementById("res-type-select");
+            if (!sel) return;
+
+            const baseList = cat === "сотрудник" ? DEFAULT_EMP_TYPES : DEFAULT_MACH_TYPES;
+            const dbList = cachedResources.filter(r => r.category === cat).map(r => r.type.trim());
+            const combined = [...new Set([...dbList, ...baseList])].sort();
+
+            sel.innerHTML = combined.map(t => `<option value="${t}">${t}</option>`).join("") +
+                `<option value="__custom__">+ Ввести свой тип...</option>`;
+            toggleCustomResType();
+        }
+
+        function toggleCustomResType() {
+            const sel = document.getElementById("res-type-select");
+            const customInput = document.getElementById("res-type-custom");
+            if (!sel || !customInput) return;
+            const isCustom = sel.value === "__custom__";
+            customInput.style.display = isCustom ? "block" : "none";
+            customInput.required = isCustom;
+        }
+
         async function loadResources() {
             try {
                 const res = await fetch("/api/resources");
                 const list = await res.json();
+                cachedResources = list;
                 const tbody = document.getElementById("resources-table-body");
                 tbody.innerHTML = "";
 
@@ -1444,6 +1518,9 @@
                     `;
                     tbody.appendChild(tr);
                 });
+
+                updateResTypeOptions();
+                populateOperationTypeDropdowns(list);
             } catch (err) {
                 console.error(err);
             }
@@ -1451,10 +1528,20 @@
 
         async function handleCreateResource(e) {
             e.preventDefault();
+            const selVal = document.getElementById("res-type-select").value;
+            const finalType = selVal === "__custom__"
+                ? document.getElementById("res-type-custom").value.trim()
+                : selVal;
+
+            if (!finalType) {
+                showAlert("Укажите специализацию / тип ресурса", true);
+                return;
+            }
+
             const body = {
                 name: document.getElementById("res-name").value.trim(),
                 category: document.getElementById("res-category").value,
-                type: document.getElementById("res-type").value.trim(),
+                type: finalType,
                 priority: parseInt(document.getElementById("res-priority").value)
             };
 
@@ -1467,7 +1554,7 @@
                 if (res.ok) {
                     showAlert("Ресурс успешно добавлен!");
                     document.getElementById("res-name").value = "";
-                    document.getElementById("res-type").value = "";
+                    document.getElementById("res-type-custom").value = "";
                     loadResources();
                 } else {
                     const err = await res.json();

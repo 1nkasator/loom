@@ -126,6 +126,10 @@ def sort_orders(orders: List[OrderObj], rule: str) -> List[OrderObj]:
 
 # ==================== ДВИЖОК ПЛАНИРОВАНИЯ ====================
 
+def _norm_type(val: str) -> str:
+    return (val or "").strip().lower().replace("ё", "е")
+
+
 def run_schedule(resources: List[ResourceObj], orders: List[OrderObj]) -> Tuple[List[Dict[str, Any]], Dict[int, datetime]]:
     working_res = [ResourceObj(r.id, r.name, r.category, r.type, r.priority) for r in resources]
     schedule_records = []
@@ -141,13 +145,13 @@ def run_schedule(resources: List[ResourceObj], orders: List[OrderObj]) -> Tuple[
                 schedule_records.append({
                     "order_id": order.id, "operation_id": op.id,
                     "employee_id": working_res[0].id, "machine_id": None,
-                    "start_time": current, "end_time": current,
+                    "start_time": current, "end_time": current + timedelta(minutes=1),
                     "is_success": False, "fail_reason": "Срыв предыдущего этапа"
                 })
                 continue
 
-            req_emp = op.emp_type.strip().lower()
-            req_mach = op.mach_type.strip().lower() if op.mach_type else ""
+            req_emp = _norm_type(op.emp_type)
+            req_mach = _norm_type(op.mach_type) if op.mach_type else ""
 
             best_emp_idx = -1
             best_mach_idx = -1
@@ -155,7 +159,7 @@ def run_schedule(resources: List[ResourceObj], orders: List[OrderObj]) -> Tuple[
             best_score = float("-inf")
 
             for e_idx, emp in enumerate(working_res):
-                if emp.category != "сотрудник" or emp.type.strip().lower() != req_emp:
+                if emp.category != "сотрудник" or _norm_type(emp.type) != req_emp:
                     continue
 
                 emp_free = find_free_slot(emp, current, op.duration)
@@ -172,7 +176,7 @@ def run_schedule(resources: List[ResourceObj], orders: List[OrderObj]) -> Tuple[
                         best_start = st
                 else:
                     for m_idx, mach in enumerate(working_res):
-                        if mach.category != "станок" or mach.type.strip().lower() != req_mach:
+                        if mach.category != "станок" or _norm_type(mach.type) != req_mach:
                             continue
 
                         cur_joint = current
@@ -196,11 +200,19 @@ def run_schedule(resources: List[ResourceObj], orders: List[OrderObj]) -> Tuple[
                                 best_start = joint_start
 
             if best_emp_idx == -1 or not best_start:
+                has_emp = any(r.category == "сотрудник" and _norm_type(r.type) == req_emp for r in working_res)
+                has_mach = (not req_mach) or any(r.category == "станок" and _norm_type(r.type) == req_mach for r in working_res)
+                if not has_emp:
+                    reason = f"Нет сотрудника типа '{op.emp_type}'"
+                elif not has_mach:
+                    reason = f"Нет станка типа '{op.mach_type}'"
+                else:
+                    reason = "Дефицит мощностей"
                 schedule_records.append({
                     "order_id": order.id, "operation_id": op.id,
                     "employee_id": working_res[0].id, "machine_id": None,
-                    "start_time": current, "end_time": current,
-                    "is_success": False, "fail_reason": "Дефицит мощностей"
+                    "start_time": current, "end_time": current + timedelta(minutes=1),
+                    "is_success": False, "fail_reason": reason
                 })
                 order_failed = True
                 continue

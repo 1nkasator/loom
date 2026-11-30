@@ -583,7 +583,7 @@ def export_schedule_file():
 # ===================== ЭНДПОИНТЫ API: НАБОРЫ ДАННЫХ И ЭКСПЕРИМЕНТЫ =====================
 
 @app.post("/api/datasets/load/{dataset_name}", summary="Перезагрузить БД одним из наборов данных")
-def load_dataset_preset(dataset_name: str):
+def load_dataset_preset(dataset_name: str, reset_all: bool = False):
     mapping = {
         "base": "data",
         "small": os.path.join("data", "small"),
@@ -598,7 +598,10 @@ def load_dataset_preset(dataset_name: str):
     data_dir = mapping[dataset_name]
     if not os.path.exists(data_dir):
         benchmark.generate_datasets()
-    database.init_from_csv(data_dir=data_dir, force_reload=True)
+    if reset_all:
+        database.init_from_csv(data_dir=data_dir, force_reload=True)
+    else:
+        database.load_orders_preset(data_dir=data_dir)
     orders = database.get_orders()
     return {"status": "success", "dataset": dataset_name, "orders_count": len(orders)}
 
